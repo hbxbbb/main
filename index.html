@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>海盗分金币博弈</title>
+  <style>
+    :root {
+      --bg: #07111f;
+      --panel: rgba(255, 255, 255, 0.08);
+      --panel-strong: rgba(255, 255, 255, 0.14);
+      --text: #edf5ff;
+      --muted: #a8b8cf;
+      --gold: #f7c948;
+      --red: #ff6b6b;
+      --green: #51cf66;
+      --blue: #74c0fc;
+      --border: rgba(255, 255, 255, 0.16);
+      --shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(247, 201, 72, 0.28), transparent 32rem),
+        radial-gradient(circle at 80% 20%, rgba(116, 192, 252, 0.22), transparent 28rem),
+        linear-gradient(145deg, #06101c 0%, #10233b 52%, #03060c 100%);
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 36px 0 48px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: stretch;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .intro {
+      padding: 30px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .intro::after {
+      content: "☠";
+      position: absolute;
+      right: 28px;
+      bottom: -28px;
+      color: rgba(255, 255, 255, 0.08);
+      font-size: 150px;
+      line-height: 1;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      max-width: 680px;
+      margin-bottom: 14px;
+      font-size: clamp(34px, 6vw, 64px);
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+    }
+
+    h2 {
+      margin-bottom: 16px;
+      font-size: 24px;
+    }
+
+    h3 {
+      margin-bottom: 10px;
+      font-size: 18px;
+    }
+
+    .lead {
+      max-width: 650px;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.7;
+    }
+
+    .rule-list {
+      display: grid;
+      gap: 12px;
+      margin: 22px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .rule-list li {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .badge {
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 999px;
+      color: #1f1600;
+      background: var(--gold);
+      font-weight: 800;
+    }
+
+    .score-card {
+      display: grid;
+      gap: 18px;
+      padding: 24px;
+    }
+
+    .stat {
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .stat-value {
+      margin-top: 6px;
+      font-size: 34px;
+      font-weight: 900;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 24px;
+    }
+
+    .game {
+      padding: 24px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .round-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 14px;
+      padding: 11px 15px;
+      color: #07111f;
+      background: var(--gold);
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 160ms ease, opacity 160ms ease, box-shadow 160ms ease;
+      box-shadow: 0 12px 26px rgba(247, 201, 72, 0.24);
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn.secondary {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.13);
+      box-shadow: none;
+    }
+
+    .btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+      transform: none;
+    }
+
+    .pirates {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .pirate {
+      min-height: 156px;
+      padding: 15px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.075);
+      transition: border-color 160ms ease, opacity 160ms ease, transform 160ms ease;
+    }
+
+    .pirate.proposer {
+      border-color: rgba(247, 201, 72, 0.8);
+      background: rgba(247, 201, 72, 0.14);
+      transform: translateY(-2px);
+    }
+
+    .pirate.dead {
+      opacity: 0.35;
+      filter: grayscale(0.7);
+    }
+
+    .avatar {
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 10px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.12);
+      font-size: 28px;
+    }
+
+    .pirate-name {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-weight: 900;
+    }
+
+    .pirate-role {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .coin-input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 11px;
+      color: var(--text);
+      background: rgba(0, 0, 0, 0.22);
+      outline: none;
+    }
+
+    .coin-input:focus {
+      border-color: var(--gold);
+    }
+
+    .coin-input:disabled {
+      opacity: 0.5;
+    }
+
+    .vote {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      min-height: 20px;
+    }
+
+    .vote.yes {
+      color: var(--green);
+      font-weight: 900;
+    }
+
+    .vote.no {
+      color: var(--red);
+      font-weight: 900;
+    }
+
+    .meter {
+      overflow: hidden;
+      height: 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .meter-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--red), var(--gold), var(--green));
+      transition: width 260ms ease;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 16px 0 0;
+    }
+
+    .message {
+      margin-top: 20px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: rgba(0, 0, 0, 0.18);
+      color: var(--muted);
+      line-height: 1.65;
+      min-height: 88px;
+    }
+
+    .message strong {
+      color: var(--text);
+    }
+
+    .side {
+      display: grid;
+      gap: 24px;
+    }
+
+    .panel {
+      padding: 22px;
+    }
+
+    .logic {
+      display: grid;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .logic li {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .logic b {
+      color: var(--text);
+    }
+
+    .answer {
+      display: grid;
+      gap: 10px;
+    }
+
+    .answer-row {
+      display: grid;
+      grid-template-columns: 54px 1fr 56px;
+      gap: 10px;
+      align-items: center;
+      color: var(--muted);
+    }
+
+    .bar {
+      overflow: hidden;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--gold);
+    }
+
+    .footer-note {
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 920px) {
+      .hero,
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .pirates {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .page {
+        width: min(100% - 20px, 1180px);
+        padding-top: 18px;
+      }
+
+      .intro,
+      .game,
+      .panel,
+      .score-card {
+        padding: 18px;
+        border-radius: 18px;
+      }
+
+      .pirates,
+      .summary {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <div class="card intro">
+        <h1>海盗分金币博弈</h1>
+        <p class="lead">你来扮演当前等级最高的海盗，提出 100 枚金币的分配方案。其他海盗会完全理性投票：先保命，再比较金币，收益相同就宁愿把你扔进海里。</p>
+        <ul class="rule-list">
+          <li><span class="badge">1</span><span>赞成票达到存活人数的 50% 即通过，提议者也有投票权。</span></li>
+          <li><span class="badge">2</span><span>方案失败时，当前提议者死亡，下一位海盗继续提出新方案。</span></li>
+          <li><span class="badge">3</span><span>理性海盗只会在本轮收益严格高于“你死后下一轮能拿到的钱”时支持你。</span></li>
+        </ul>
+      </div>
+
+      <aside class="card score-card">
+        <div class="stat">
+          <div class="stat-label">当前目标</div>
+          <div class="stat-value" id="goalText">让 1 号活下来</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">通关最优答案</div>
+          <div class="stat-value">98 / 0 / 1 / 0 / 1</div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="grid">
+      <div class="card game">
+        <div class="toolbar">
+          <div class="round-pill" id="roundText">当前提议者：1 号海盗</div>
+          <div class="buttons">
+            <button class="btn secondary" id="hintBtn" type="button">给一点提示</button>
+            <button class="btn secondary" id="optimalBtn" type="button">填入最优方案</button>
+            <button class="btn" id="voteBtn" type="button">发起投票</button>
+            <button class="btn secondary" id="resetBtn" type="button">重新开始</button>
+          </div>
+        </div>
+
+        <div class="pirates" id="pirates"></div>
+
+        <div class="meter" aria-label="投票通过进度">
+          <div class="meter-fill" id="meterFill"></div>
+        </div>
+
+        <div class="summary">
+          <div class="stat">
+            <div class="stat-label">金币合计</div>
+            <div class="stat-value" id="totalText">100</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">需要赞成票</div>
+            <div class="stat-value" id="needText">3</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">当前赞成票</div>
+            <div class="stat-value" id="yesText">-</div>
+          </div>
+        </div>
+
+        <div class="message" id="message">
+          <strong>玩法：</strong>给每个仍活着的海盗分金币，总数必须正好是 100。点击“发起投票”后，系统会按理性博弈规则判断谁赞成、谁反对。
+        </div>
+      </div>
+
+      <aside class="side">
+        <div class="card panel">
+          <h2>逆推逻辑</h2>
+          <ol class="logic">
+            <li><b>只剩 5 号：</b>5 号拿 100。</li>
+            <li><b>剩 4、5 号：</b>4 号自己一票就够，拿 100。</li>
+            <li><b>剩 3、4、5 号：</b>3 号给 5 号 1 枚，拿到 2 票。</li>
+            <li><b>剩 2、3、4、5 号：</b>2 号给 4 号 1 枚，拿到 2 票。</li>
+            <li><b>剩 1、2、3、4、5 号：</b>1 号给 3 号和 5 号各 1 枚，拿到 3 票。</li>
+          </ol>
+        </div>
+
+        <div class="card panel">
+          <h2>最优分配</h2>
+          <div class="answer" id="answerChart"></div>
+          <p class="footer-note">因为收益相同会选择杀人，所以“贿赂”必须比对方下一轮能拿到的金币多 1 枚。</p>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const pirates = [1, 2, 3, 4, 5];
+    const optimalPlans = {
+      1: { 1: 98, 2: 0, 3: 1, 4: 0, 5: 1 },
+      2: { 2: 99, 3: 0, 4: 1, 5: 0 },
+      3: { 3: 99, 4: 0, 5: 1 },
+      4: { 4: 100, 5: 0 },
+      5: { 5: 100 },
+    };
+
+    let proposer = 1;
+    let allocations = {};
+    let votes = {};
+    let gameOver = false;
+
+    const piratesEl = document.querySelector("#pirates");
+    const roundText = document.querySelector("#roundText");
+    const goalText = document.querySelector("#goalText");
+    const needText = document.querySelector("#needText");
+    const yesText = document.querySelector("#yesText");
+    const totalText = document.querySelector("#totalText");
+    const meterFill = document.querySelector("#meterFill");
+    const message = document.querySelector("#message");
+    const voteBtn = document.querySelector("#voteBtn");
+    const hintBtn = document.querySelector("#hintBtn");
+    const optimalBtn = document.querySelector("#optimalBtn");
+    const resetBtn = document.querySelector("#resetBtn");
+    const answerChart = document.querySelector("#answerChart");
+
+    function livingPirates() {
+      return pirates.filter((id) => id >= proposer);
+    }
+
+    function votesNeeded() {
+      return Math.ceil(livingPirates().length / 2);
+    }
+
+    function nextRoundPayoff(id) {
+      if (proposer === 5) {
+        return 0;
+      }
+      return optimalPlans[proposer + 1][id] ?? 0;
+    }
+
+    function normalizeAllocations() {
+      const living = livingPirates();
+      allocations = {};
+      pirates.forEach((id) => {
+        allocations[id] = living.includes(id) && id === proposer ? 100 : 0;
+      });
+    }
+
+    function currentTotal() {
+      return livingPirates().reduce((sum, id) => sum + Number(allocations[id] || 0), 0);
+    }
+
+    function renderPirates() {
+      const living = livingPirates();
+      piratesEl.innerHTML = pirates.map((id) => {
+        const alive = living.includes(id);
+        const vote = votes[id];
+        const voteClass = vote === "yes" ? "yes" : vote === "no" ? "no" : "";
+        const voteText = vote === "yes" ? "赞成" : vote === "no" ? "反对" : alive ? "等待投票" : "已出局";
+        const role = id === proposer ? "提议者" : alive ? "投票者" : "喂鲨鱼";
+        return `
+          <article class="pirate ${id === proposer ? "proposer" : ""} ${alive ? "" : "dead"}">
+            <div class="avatar">${alive ? "🏴‍☠️" : "🌊"}</div>
+            <div class="pirate-name">
+              <span>${id} 号</span>
+              <span class="pirate-role">${role}</span>
+            </div>
+            <input
+              class="coin-input"
+              type="number"
+              min="0"
+              max="100"
+              step="1"
+              value="${allocations[id] ?? 0}"
+              data-id="${id}"
+              ${alive && !gameOver ? "" : "disabled"}
+              aria-label="${id} 号海盗金币"
+            />
+            <div class="vote ${voteClass}">${voteText}</div>
+          </article>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".coin-input").forEach((input) => {
+        input.addEventListener("input", (event) => {
+          const id = Number(event.target.dataset.id);
+          const value = Math.max(0, Math.min(100, Number(event.target.value || 0)));
+          allocations[id] = value;
+          votes = {};
+          updateStats();
+          document.querySelectorAll(".vote").forEach((voteEl) => {
+            const input = voteEl.parentElement.querySelector(".coin-input");
+            voteEl.className = "vote";
+            voteEl.textContent = input.disabled ? "已出局" : "等待投票";
+          });
+        });
+      });
+    }
+
+    function updateStats() {
+      const total = currentTotal();
+      const needed = votesNeeded();
+      const yes = Object.values(votes).filter((vote) => vote === "yes").length;
+      roundText.textContent = gameOver ? "游戏结束" : `当前提议者：${proposer} 号海盗`;
+      goalText.textContent = gameOver ? "方案已经通过" : `让 ${proposer} 号活下来`;
+      needText.textContent = needed;
+      yesText.textContent = Object.keys(votes).length ? yes : "-";
+      totalText.textContent = total;
+      totalText.style.color = total === 100 ? "var(--text)" : "var(--red)";
+      meterFill.style.width = `${Math.min(100, (yes / Math.max(needed, 1)) * 100)}%`;
+      voteBtn.disabled = gameOver;
+      optimalBtn.disabled = gameOver;
+      hintBtn.disabled = gameOver;
+    }
+
+    function castVotes() {
+      if (currentTotal() !== 100) {
+        message.innerHTML = `<strong>金币数量不对。</strong>当前合计是 ${currentTotal()} 枚，必须正好分完 100 枚。`;
+        return;
+      }
+
+      votes = {};
+      livingPirates().forEach((id) => {
+        if (id === proposer) {
+          votes[id] = "yes";
+          return;
+        }
+        votes[id] = Number(allocations[id]) > nextRoundPayoff(id) ? "yes" : "no";
+      });
+
+      const yes = Object.values(votes).filter((vote) => vote === "yes").length;
+      const needed = votesNeeded();
+      const passed = yes >= needed;
+      renderPirates();
+      updateStats();
+
+      if (passed) {
+        gameOver = true;
+        message.innerHTML = `<strong>方案通过！</strong>${proposer} 号获得 ${allocations[proposer]} 枚金币，赞成票 ${yes}/${livingPirates().length}。你成功利用了海盗们的理性和自私。`;
+        updateStats();
+        renderPirates();
+        return;
+      }
+
+      const dead = proposer;
+      proposer += 1;
+      votes = {};
+      normalizeAllocations();
+      message.innerHTML = `<strong>${dead} 号被扔进海里。</strong>赞成票只有 ${yes}/${livingPirates().length + 1}，没有达到 ${needed} 票。现在轮到 ${proposer} 号提出方案。`;
+      renderPirates();
+      updateStats();
+    }
+
+    function fillOptimal() {
+      const plan = optimalPlans[proposer];
+      livingPirates().forEach((id) => {
+        allocations[id] = plan[id] ?? 0;
+      });
+      votes = {};
+      message.innerHTML = `<strong>已填入当前局面的最优方案。</strong>这会用最少金币买到刚好足够的赞成票。`;
+      renderPirates();
+      updateStats();
+    }
+
+    function showHint() {
+      const candidates = livingPirates()
+        .filter((id) => id !== proposer)
+        .map((id) => ({ id, price: nextRoundPayoff(id) + 1 }))
+        .sort((a, b) => a.price - b.price || b.id - a.id);
+      const neededSupporters = votesNeeded() - 1;
+      const bribes = candidates.slice(0, Math.max(0, neededSupporters));
+      const text = bribes.length
+        ? bribes.map((item) => `${item.id} 号至少 ${item.price} 枚`).join("，")
+        : "你自己的票已经足够";
+      message.innerHTML = `<strong>提示：</strong>${proposer} 号需要再争取 ${Math.max(0, neededSupporters)} 张赞成票。最便宜的支持者是：${text}。`;
+    }
+
+    function resetGame() {
+      proposer = 1;
+      votes = {};
+      gameOver = false;
+      normalizeAllocations();
+      message.innerHTML = `<strong>玩法：</strong>给每个仍活着的海盗分金币，总数必须正好是 100。点击“发起投票”后，系统会按理性博弈规则判断谁赞成、谁反对。`;
+      renderPirates();
+      updateStats();
+    }
+
+    function renderAnswerChart() {
+      const plan = optimalPlans[1];
+      answerChart.innerHTML = pirates.map((id) => `
+        <div class="answer-row">
+          <strong>${id} 号</strong>
+          <div class="bar"><span style="width: ${Math.max(plan[id], 2)}%"></span></div>
+          <span>${plan[id]} 枚</span>
+        </div>
+      `).join("");
+    }
+
+    voteBtn.addEventListener("click", castVotes);
+    hintBtn.addEventListener("click", showHint);
+    optimalBtn.addEventListener("click", fillOptimal);
+    resetBtn.addEventListener("click", resetGame);
+
+    renderAnswerChart();
+    resetGame();
+  </script>
+</body>
+</html>
