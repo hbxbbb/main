@@ -3,12 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>海盗分金币博弈</title>
+  <title>海盗分金币多人博弈</title>
   <style>
     :root {
       --bg: #07111f;
       --panel: rgba(255, 255, 255, 0.08);
-      --panel-strong: rgba(255, 255, 255, 0.14);
       --text: #edf5ff;
       --muted: #a8b8cf;
       --gold: #f7c948;
@@ -42,15 +41,20 @@
     .page {
       width: min(1180px, calc(100% - 32px));
       margin: 0 auto;
-      padding: 36px 0 48px;
+      padding: 32px 0 46px;
     }
 
     .hero {
       display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      gap: 24px;
-      align-items: stretch;
-      margin-bottom: 24px;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 22px;
+      margin-bottom: 22px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 380px;
+      gap: 22px;
     }
 
     .card {
@@ -61,20 +65,10 @@
       backdrop-filter: blur(18px);
     }
 
-    .intro {
-      padding: 30px;
-      overflow: hidden;
-      position: relative;
-    }
-
-    .intro::after {
-      content: "☠";
-      position: absolute;
-      right: 28px;
-      bottom: -28px;
-      color: rgba(255, 255, 255, 0.08);
-      font-size: 150px;
-      line-height: 1;
+    .intro,
+    .game,
+    .panel {
+      padding: 24px;
     }
 
     h1,
@@ -85,44 +79,62 @@
     }
 
     h1 {
-      max-width: 680px;
       margin-bottom: 14px;
-      font-size: clamp(34px, 6vw, 64px);
-      line-height: 1.02;
+      font-size: clamp(34px, 6vw, 62px);
+      line-height: 1.03;
       letter-spacing: -0.04em;
     }
 
     h2 {
-      margin-bottom: 16px;
-      font-size: 24px;
+      margin-bottom: 14px;
+      font-size: 23px;
     }
 
     h3 {
       margin-bottom: 10px;
-      font-size: 18px;
+      font-size: 17px;
+    }
+
+    .lead,
+    .muted {
+      color: var(--muted);
+      line-height: 1.68;
     }
 
     .lead {
-      max-width: 650px;
-      color: var(--muted);
+      max-width: 690px;
       font-size: 18px;
-      line-height: 1.7;
+    }
+
+    .rule-list,
+    .logic,
+    .players-list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
     }
 
     .rule-list {
-      display: grid;
-      gap: 12px;
-      margin: 22px 0 0;
-      padding: 0;
-      list-style: none;
+      margin-top: 20px;
+    }
+
+    .rule-list li,
+    .logic li,
+    .player-row {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--muted);
+      line-height: 1.55;
     }
 
     .rule-list li {
       display: flex;
       gap: 10px;
       align-items: flex-start;
-      color: var(--muted);
-      line-height: 1.55;
     }
 
     .badge {
@@ -136,17 +148,16 @@
       border-radius: 999px;
       color: #1f1600;
       background: var(--gold);
-      font-weight: 800;
+      font-weight: 900;
     }
 
-    .score-card {
+    .stat-grid {
       display: grid;
-      gap: 18px;
-      padding: 24px;
+      gap: 14px;
     }
 
     .stat {
-      padding: 18px;
+      padding: 16px;
       border: 1px solid var(--border);
       border-radius: 18px;
       background: rgba(255, 255, 255, 0.08);
@@ -158,58 +169,53 @@
     }
 
     .stat-value {
-      margin-top: 6px;
-      font-size: 34px;
+      margin-top: 5px;
+      font-size: 30px;
       font-weight: 900;
     }
 
-    .grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 360px;
-      gap: 24px;
-    }
-
-    .game {
-      padding: 24px;
+    .toolbar,
+    .multi-actions,
+    .vote-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
     }
 
     .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
-    .round-pill {
+    .buttons,
+    .vote-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 10px 14px;
+      padding: 10px 13px;
       border: 1px solid var(--border);
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.1);
       color: var(--muted);
-      font-weight: 700;
-    }
-
-    .buttons {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
+      font-weight: 800;
     }
 
     .btn {
       border: 0;
       border-radius: 14px;
-      padding: 11px 15px;
+      padding: 11px 14px;
       color: #07111f;
       background: var(--gold);
       font-weight: 900;
       cursor: pointer;
-      transition: transform 160ms ease, opacity 160ms ease, box-shadow 160ms ease;
-      box-shadow: 0 12px 26px rgba(247, 201, 72, 0.24);
+      transition: transform 160ms ease, opacity 160ms ease;
     }
 
     .btn:hover {
@@ -219,67 +225,20 @@
     .btn.secondary {
       color: var(--text);
       background: rgba(255, 255, 255, 0.13);
-      box-shadow: none;
+    }
+
+    .btn.danger {
+      color: var(--text);
+      background: rgba(255, 107, 107, 0.32);
     }
 
     .btn:disabled {
       cursor: not-allowed;
-      opacity: 0.55;
+      opacity: 0.52;
       transform: none;
     }
 
-    .pirates {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 22px;
-    }
-
-    .pirate {
-      min-height: 156px;
-      padding: 15px;
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.075);
-      transition: border-color 160ms ease, opacity 160ms ease, transform 160ms ease;
-    }
-
-    .pirate.proposer {
-      border-color: rgba(247, 201, 72, 0.8);
-      background: rgba(247, 201, 72, 0.14);
-      transform: translateY(-2px);
-    }
-
-    .pirate.dead {
-      opacity: 0.35;
-      filter: grayscale(0.7);
-    }
-
-    .avatar {
-      width: 54px;
-      height: 54px;
-      display: grid;
-      place-items: center;
-      margin-bottom: 10px;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.12);
-      font-size: 28px;
-    }
-
-    .pirate-name {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-      font-weight: 900;
-    }
-
-    .pirate-role {
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 700;
-    }
-
+    .text-input,
     .coin-input {
       width: 100%;
       border: 1px solid var(--border);
@@ -290,12 +249,102 @@
       outline: none;
     }
 
+    .text-input:focus,
     .coin-input:focus {
       border-color: var(--gold);
     }
 
+    .text-input::placeholder {
+      color: rgba(237, 245, 255, 0.42);
+    }
+
     .coin-input:disabled {
       opacity: 0.5;
+    }
+
+    .multi-box {
+      display: grid;
+      gap: 12px;
+    }
+
+    .room-line {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .status {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      color: var(--muted);
+      background: rgba(0, 0, 0, 0.18);
+      line-height: 1.55;
+    }
+
+    .status.warn {
+      border-color: rgba(247, 201, 72, 0.52);
+      color: #ffe8a3;
+      background: rgba(247, 201, 72, 0.12);
+    }
+
+    .pirates {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .pirate {
+      min-height: 156px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.075);
+      transition: border-color 160ms ease, opacity 160ms ease, transform 160ms ease;
+    }
+
+    .pirate.proposer {
+      border-color: rgba(247, 201, 72, 0.82);
+      background: rgba(247, 201, 72, 0.14);
+      transform: translateY(-2px);
+    }
+
+    .pirate.dead {
+      opacity: 0.34;
+      filter: grayscale(0.7);
+    }
+
+    .avatar {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 10px;
+      border-radius: 17px;
+      background: rgba(255, 255, 255, 0.12);
+      font-size: 26px;
+    }
+
+    .pirate-name,
+    .player-row,
+    .answer-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .pirate-name {
+      margin-bottom: 12px;
+      font-weight: 900;
+    }
+
+    .pirate-role {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
     }
 
     .vote {
@@ -305,12 +354,12 @@
       min-height: 20px;
     }
 
-    .vote.yes {
+    .yes {
       color: var(--green);
       font-weight: 900;
     }
 
-    .vote.no {
+    .no {
       color: var(--red);
       font-weight: 900;
     }
@@ -332,54 +381,31 @@
 
     .summary {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 12px;
       margin: 16px 0 0;
     }
 
     .message {
-      margin-top: 20px;
-      padding: 16px;
+      margin-top: 18px;
+      padding: 15px;
       border: 1px solid var(--border);
       border-radius: 18px;
       background: rgba(0, 0, 0, 0.18);
       color: var(--muted);
       line-height: 1.65;
-      min-height: 88px;
+      min-height: 84px;
     }
 
-    .message strong {
+    .message strong,
+    .logic b {
       color: var(--text);
     }
 
     .side {
       display: grid;
-      gap: 24px;
-    }
-
-    .panel {
-      padding: 22px;
-    }
-
-    .logic {
-      display: grid;
-      gap: 12px;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .logic li {
-      padding: 12px;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.07);
-      color: var(--muted);
-      line-height: 1.55;
-    }
-
-    .logic b {
-      color: var(--text);
+      gap: 22px;
+      align-content: start;
     }
 
     .answer {
@@ -387,16 +413,9 @@
       gap: 10px;
     }
 
-    .answer-row {
-      display: grid;
-      grid-template-columns: 54px 1fr 56px;
-      gap: 10px;
-      align-items: center;
-      color: var(--muted);
-    }
-
     .bar {
       overflow: hidden;
+      flex: 1;
       height: 12px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.12);
@@ -409,14 +428,13 @@
       background: var(--gold);
     }
 
-    .footer-note {
-      margin: 18px 0 0;
+    .small {
       color: var(--muted);
       font-size: 13px;
-      line-height: 1.6;
+      line-height: 1.55;
     }
 
-    @media (max-width: 920px) {
+    @media (max-width: 980px) {
       .hero,
       .grid {
         grid-template-columns: 1fr;
@@ -427,7 +445,7 @@
       }
     }
 
-    @media (max-width: 560px) {
+    @media (max-width: 620px) {
       .page {
         width: min(100% - 20px, 1180px);
         padding-top: 18px;
@@ -435,14 +453,17 @@
 
       .intro,
       .game,
-      .panel,
-      .score-card {
+      .panel {
         padding: 18px;
         border-radius: 18px;
       }
 
       .pirates,
       .summary {
+        grid-template-columns: 1fr;
+      }
+
+      .room-line {
         grid-template-columns: 1fr;
       }
     }
@@ -452,23 +473,33 @@
   <main class="page">
     <section class="hero">
       <div class="card intro">
-        <h1>海盗分金币博弈</h1>
-        <p class="lead">你来扮演当前等级最高的海盗，提出 100 枚金币的分配方案。其他海盗会完全理性投票：先保命，再比较金币，收益相同就宁愿把你扔进海里。</p>
+        <h1>海盗分金币多人博弈</h1>
+        <p class="lead">房主提出 100 枚金币分配方案，其他玩家打开房间链接一起投票。页面会同时展示玩家真实投票和理性海盗的系统判定。</p>
         <ul class="rule-list">
           <li><span class="badge">1</span><span>赞成票达到存活人数的 50% 即通过，提议者也有投票权。</span></li>
           <li><span class="badge">2</span><span>方案失败时，当前提议者死亡，下一位海盗继续提出新方案。</span></li>
-          <li><span class="badge">3</span><span>理性海盗只会在本轮收益严格高于“你死后下一轮能拿到的钱”时支持你。</span></li>
+          <li><span class="badge">3</span><span>理性海盗只在本轮收益严格高于下一轮收益时支持你；收益相同会选择杀人。</span></li>
         </ul>
       </div>
 
-      <aside class="card score-card">
-        <div class="stat">
-          <div class="stat-label">当前目标</div>
-          <div class="stat-value" id="goalText">让 1 号活下来</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label">通关最优答案</div>
-          <div class="stat-value">98 / 0 / 1 / 0 / 1</div>
+      <aside class="card panel">
+        <h2>多人房间</h2>
+        <div class="multi-box">
+          <div class="status" id="firebaseStatus">正在检查 Firebase 配置...</div>
+          <input class="text-input" id="nameInput" maxlength="18" placeholder="你的昵称，例如 Captain" />
+          <div class="multi-actions">
+            <button class="btn" id="createRoomBtn" type="button">创建多人房间</button>
+            <button class="btn secondary" id="leaveRoomBtn" type="button" disabled>离开房间</button>
+          </div>
+          <div class="room-line">
+            <input class="text-input" id="roomInput" maxlength="12" placeholder="输入房间号，或打开分享链接自动加入" />
+            <button class="btn secondary" id="joinRoomBtn" type="button">加入</button>
+          </div>
+          <div class="room-line">
+            <input class="text-input" id="shareLink" readonly placeholder="创建房间后显示分享链接" />
+            <button class="btn secondary" id="copyLinkBtn" type="button">复制</button>
+          </div>
+          <div class="status" id="roomStatus">当前是单机模式。配置 Firebase 后可创建在线房间。</div>
         </div>
       </aside>
     </section>
@@ -476,18 +507,18 @@
     <section class="grid">
       <div class="card game">
         <div class="toolbar">
-          <div class="round-pill" id="roundText">当前提议者：1 号海盗</div>
+          <div class="pill" id="roundText">当前提议者：1 号海盗</div>
           <div class="buttons">
             <button class="btn secondary" id="hintBtn" type="button">给一点提示</button>
             <button class="btn secondary" id="optimalBtn" type="button">填入最优方案</button>
-            <button class="btn" id="voteBtn" type="button">发起投票</button>
+            <button class="btn" id="voteBtn" type="button">系统判定</button>
             <button class="btn secondary" id="resetBtn" type="button">重新开始</button>
           </div>
         </div>
 
         <div class="pirates" id="pirates"></div>
 
-        <div class="meter" aria-label="投票通过进度">
+        <div class="meter" aria-label="系统投票通过进度">
           <div class="meter-fill" id="meterFill"></div>
         </div>
 
@@ -497,21 +528,35 @@
             <div class="stat-value" id="totalText">100</div>
           </div>
           <div class="stat">
-            <div class="stat-label">需要赞成票</div>
+            <div class="stat-label">系统需赞成</div>
             <div class="stat-value" id="needText">3</div>
           </div>
           <div class="stat">
-            <div class="stat-label">当前赞成票</div>
+            <div class="stat-label">系统赞成</div>
             <div class="stat-value" id="yesText">-</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">玩家赞成</div>
+            <div class="stat-value" id="playerYesText">-</div>
           </div>
         </div>
 
         <div class="message" id="message">
-          <strong>玩法：</strong>给每个仍活着的海盗分金币，总数必须正好是 100。点击“发起投票”后，系统会按理性博弈规则判断谁赞成、谁反对。
+          <strong>玩法：</strong>单机时直接输入分配并点击“系统判定”。多人时房主控制方案，玩家用下方按钮投票。
         </div>
       </div>
 
       <aside class="side">
+        <div class="card panel">
+          <h2>玩家投票</h2>
+          <div class="vote-actions">
+            <button class="btn" id="playerYesBtn" type="button" disabled>我赞成</button>
+            <button class="btn danger" id="playerNoBtn" type="button" disabled>我反对</button>
+          </div>
+          <p class="small" id="myVoteText">加入多人房间后可以投票。</p>
+          <ul class="players-list" id="playersList"></ul>
+        </div>
+
         <div class="card panel">
           <h2>逆推逻辑</h2>
           <ol class="logic">
@@ -526,13 +571,13 @@
         <div class="card panel">
           <h2>最优分配</h2>
           <div class="answer" id="answerChart"></div>
-          <p class="footer-note">因为收益相同会选择杀人，所以“贿赂”必须比对方下一轮能拿到的金币多 1 枚。</p>
+          <p class="small">经典最优解：1 号 98 枚，3 号 1 枚，5 号 1 枚。</p>
         </div>
       </aside>
     </section>
   </main>
 
-  <script>
+  <script type="module">
     const pirates = [1, 2, 3, 4, 5];
     const optimalPlans = {
       1: { 1: 98, 2: 0, 3: 1, 4: 0, 5: 1 },
@@ -544,22 +589,48 @@
 
     let proposer = 1;
     let allocations = {};
-    let votes = {};
+    let rationalVotes = {};
     let gameOver = false;
+    let firebaseReady = false;
+    let firebaseApi = null;
+    let db = null;
+    let auth = null;
+    let uid = null;
+    let roomId = null;
+    let isHost = false;
+    let roomUnsub = null;
+    let playersUnsub = null;
+    let players = [];
+    let syncingFromRemote = false;
+    let saveTimer = null;
 
-    const piratesEl = document.querySelector("#pirates");
-    const roundText = document.querySelector("#roundText");
-    const goalText = document.querySelector("#goalText");
-    const needText = document.querySelector("#needText");
-    const yesText = document.querySelector("#yesText");
-    const totalText = document.querySelector("#totalText");
-    const meterFill = document.querySelector("#meterFill");
-    const message = document.querySelector("#message");
-    const voteBtn = document.querySelector("#voteBtn");
-    const hintBtn = document.querySelector("#hintBtn");
-    const optimalBtn = document.querySelector("#optimalBtn");
-    const resetBtn = document.querySelector("#resetBtn");
-    const answerChart = document.querySelector("#answerChart");
+    const $ = (selector) => document.querySelector(selector);
+    const piratesEl = $("#pirates");
+    const roundText = $("#roundText");
+    const needText = $("#needText");
+    const yesText = $("#yesText");
+    const playerYesText = $("#playerYesText");
+    const totalText = $("#totalText");
+    const meterFill = $("#meterFill");
+    const message = $("#message");
+    const voteBtn = $("#voteBtn");
+    const hintBtn = $("#hintBtn");
+    const optimalBtn = $("#optimalBtn");
+    const resetBtn = $("#resetBtn");
+    const answerChart = $("#answerChart");
+    const firebaseStatus = $("#firebaseStatus");
+    const nameInput = $("#nameInput");
+    const roomInput = $("#roomInput");
+    const shareLink = $("#shareLink");
+    const createRoomBtn = $("#createRoomBtn");
+    const joinRoomBtn = $("#joinRoomBtn");
+    const leaveRoomBtn = $("#leaveRoomBtn");
+    const copyLinkBtn = $("#copyLinkBtn");
+    const roomStatus = $("#roomStatus");
+    const playersList = $("#playersList");
+    const playerYesBtn = $("#playerYesBtn");
+    const playerNoBtn = $("#playerNoBtn");
+    const myVoteText = $("#myVoteText");
 
     function livingPirates() {
       return pirates.filter((id) => id >= proposer);
@@ -576,25 +647,37 @@
       return optimalPlans[proposer + 1][id] ?? 0;
     }
 
+    function defaultAllocations(nextProposer = proposer) {
+      return Object.fromEntries(pirates.map((id) => [id, id === nextProposer ? 100 : 0]));
+    }
+
     function normalizeAllocations() {
-      const living = livingPirates();
-      allocations = {};
-      pirates.forEach((id) => {
-        allocations[id] = living.includes(id) && id === proposer ? 100 : 0;
-      });
+      allocations = defaultAllocations(proposer);
     }
 
     function currentTotal() {
       return livingPirates().reduce((sum, id) => sum + Number(allocations[id] || 0), 0);
     }
 
+    function myName() {
+      return nameInput.value.trim() || `玩家${String(uid || "local").slice(-4)}`;
+    }
+
+    function canEditPlan() {
+      return !gameOver && (!roomId || isHost);
+    }
+
+    function canUseHostControls() {
+      return !gameOver && (!roomId || isHost);
+    }
+
     function renderPirates() {
       const living = livingPirates();
       piratesEl.innerHTML = pirates.map((id) => {
         const alive = living.includes(id);
-        const vote = votes[id];
+        const vote = rationalVotes[id];
         const voteClass = vote === "yes" ? "yes" : vote === "no" ? "no" : "";
-        const voteText = vote === "yes" ? "赞成" : vote === "no" ? "反对" : alive ? "等待投票" : "已出局";
+        const voteText = vote === "yes" ? "系统赞成" : vote === "no" ? "系统反对" : alive ? "等待判定" : "已出局";
         const role = id === proposer ? "提议者" : alive ? "投票者" : "喂鲨鱼";
         return `
           <article class="pirate ${id === proposer ? "proposer" : ""} ${alive ? "" : "dead"}">
@@ -611,7 +694,7 @@
               step="1"
               value="${allocations[id] ?? 0}"
               data-id="${id}"
-              ${alive && !gameOver ? "" : "disabled"}
+              ${alive && canEditPlan() ? "" : "disabled"}
               aria-label="${id} 号海盗金币"
             />
             <div class="vote ${voteClass}">${voteText}</div>
@@ -622,71 +705,81 @@
       document.querySelectorAll(".coin-input").forEach((input) => {
         input.addEventListener("input", (event) => {
           const id = Number(event.target.dataset.id);
-          const value = Math.max(0, Math.min(100, Number(event.target.value || 0)));
-          allocations[id] = value;
-          votes = {};
+          allocations[id] = Math.max(0, Math.min(100, Number(event.target.value || 0)));
+          rationalVotes = {};
           updateStats();
-          document.querySelectorAll(".vote").forEach((voteEl) => {
-            const input = voteEl.parentElement.querySelector(".coin-input");
-            voteEl.className = "vote";
-            voteEl.textContent = input.disabled ? "已出局" : "等待投票";
-          });
+          persistRoomDebounced();
         });
       });
+    }
+
+    function renderPlayers() {
+      const yes = players.filter((player) => player.vote === "yes").length;
+      const no = players.filter((player) => player.vote === "no").length;
+      playerYesText.textContent = roomId ? `${yes}/${players.length || 1}` : "-";
+      playersList.innerHTML = players.length
+        ? players.map((player) => `
+            <li class="player-row">
+              <span>${escapeHtml(player.name || "匿名玩家")}${player.uid === uid ? "（我）" : ""}${player.uid === currentHostUid() ? " · 房主" : ""}</span>
+              <span class="${player.vote === "yes" ? "yes" : player.vote === "no" ? "no" : ""}">
+                ${player.vote === "yes" ? "赞成" : player.vote === "no" ? "反对" : "未投票"}
+              </span>
+            </li>
+          `).join("")
+        : `<li class="player-row"><span>暂无在线玩家</span><span>-</span></li>`;
+      const mine = players.find((player) => player.uid === uid);
+      myVoteText.textContent = roomId
+        ? `你的投票：${mine?.vote === "yes" ? "赞成" : mine?.vote === "no" ? "反对" : "未投票"}`
+        : "加入多人房间后可以投票。";
     }
 
     function updateStats() {
       const total = currentTotal();
       const needed = votesNeeded();
-      const yes = Object.values(votes).filter((vote) => vote === "yes").length;
+      const yes = Object.values(rationalVotes).filter((vote) => vote === "yes").length;
       roundText.textContent = gameOver ? "游戏结束" : `当前提议者：${proposer} 号海盗`;
-      goalText.textContent = gameOver ? "方案已经通过" : `让 ${proposer} 号活下来`;
       needText.textContent = needed;
-      yesText.textContent = Object.keys(votes).length ? yes : "-";
+      yesText.textContent = Object.keys(rationalVotes).length ? yes : "-";
       totalText.textContent = total;
       totalText.style.color = total === 100 ? "var(--text)" : "var(--red)";
       meterFill.style.width = `${Math.min(100, (yes / Math.max(needed, 1)) * 100)}%`;
-      voteBtn.disabled = gameOver;
-      optimalBtn.disabled = gameOver;
-      hintBtn.disabled = gameOver;
+      voteBtn.disabled = !canUseHostControls();
+      optimalBtn.disabled = !canUseHostControls();
+      hintBtn.disabled = !canUseHostControls();
+      resetBtn.disabled = roomId && !isHost;
+      playerYesBtn.disabled = !roomId || !uid;
+      playerNoBtn.disabled = !roomId || !uid;
+      leaveRoomBtn.disabled = !roomId;
+      renderPlayers();
     }
 
-    function castVotes() {
+    function castRationalVotes() {
       if (currentTotal() !== 100) {
-        message.innerHTML = `<strong>金币数量不对。</strong>当前合计是 ${currentTotal()} 枚，必须正好分完 100 枚。`;
+        setStatusMessage(`<strong>金币数量不对。</strong>当前合计是 ${currentTotal()} 枚，必须正好分完 100 枚。`);
         return;
       }
 
-      votes = {};
+      rationalVotes = {};
       livingPirates().forEach((id) => {
-        if (id === proposer) {
-          votes[id] = "yes";
-          return;
-        }
-        votes[id] = Number(allocations[id]) > nextRoundPayoff(id) ? "yes" : "no";
+        rationalVotes[id] = id === proposer || Number(allocations[id]) > nextRoundPayoff(id) ? "yes" : "no";
       });
 
-      const yes = Object.values(votes).filter((vote) => vote === "yes").length;
+      const yes = Object.values(rationalVotes).filter((vote) => vote === "yes").length;
       const needed = votesNeeded();
-      const passed = yes >= needed;
-      renderPirates();
-      updateStats();
-
-      if (passed) {
+      if (yes >= needed) {
         gameOver = true;
-        message.innerHTML = `<strong>方案通过！</strong>${proposer} 号获得 ${allocations[proposer]} 枚金币，赞成票 ${yes}/${livingPirates().length}。你成功利用了海盗们的理性和自私。`;
-        updateStats();
-        renderPirates();
-        return;
+        setStatusMessage(`<strong>系统判定通过！</strong>${proposer} 号获得 ${allocations[proposer]} 枚金币，理性赞成票 ${yes}/${livingPirates().length}。`);
+      } else {
+        const dead = proposer;
+        proposer += 1;
+        rationalVotes = {};
+        normalizeAllocations();
+        setStatusMessage(`<strong>${dead} 号被扔进海里。</strong>理性赞成票只有 ${yes}/${livingPirates().length + 1}，没有达到 ${needed} 票。现在轮到 ${proposer} 号提出方案。`);
       }
 
-      const dead = proposer;
-      proposer += 1;
-      votes = {};
-      normalizeAllocations();
-      message.innerHTML = `<strong>${dead} 号被扔进海里。</strong>赞成票只有 ${yes}/${livingPirates().length + 1}，没有达到 ${needed} 票。现在轮到 ${proposer} 号提出方案。`;
       renderPirates();
       updateStats();
+      persistRoomNow();
     }
 
     function fillOptimal() {
@@ -694,10 +787,11 @@
       livingPirates().forEach((id) => {
         allocations[id] = plan[id] ?? 0;
       });
-      votes = {};
-      message.innerHTML = `<strong>已填入当前局面的最优方案。</strong>这会用最少金币买到刚好足够的赞成票。`;
+      rationalVotes = {};
+      setStatusMessage(`<strong>已填入当前局面的最优方案。</strong>这会用最少金币买到刚好足够的理性赞成票。`);
       renderPirates();
       updateStats();
+      persistRoomDebounced();
     }
 
     function showHint() {
@@ -710,17 +804,22 @@
       const text = bribes.length
         ? bribes.map((item) => `${item.id} 号至少 ${item.price} 枚`).join("，")
         : "你自己的票已经足够";
-      message.innerHTML = `<strong>提示：</strong>${proposer} 号需要再争取 ${Math.max(0, neededSupporters)} 张赞成票。最便宜的支持者是：${text}。`;
+      setStatusMessage(`<strong>提示：</strong>${proposer} 号需要再争取 ${Math.max(0, neededSupporters)} 张理性赞成票。最便宜的支持者是：${text}。`);
     }
 
     function resetGame() {
       proposer = 1;
-      votes = {};
+      rationalVotes = {};
       gameOver = false;
       normalizeAllocations();
-      message.innerHTML = `<strong>玩法：</strong>给每个仍活着的海盗分金币，总数必须正好是 100。点击“发起投票”后，系统会按理性博弈规则判断谁赞成、谁反对。`;
+      setStatusMessage(`<strong>玩法：</strong>单机时直接输入分配并点击“系统判定”。多人时房主控制方案，玩家用右侧按钮投票。`);
       renderPirates();
       updateStats();
+      persistRoomNow();
+    }
+
+    function setStatusMessage(html) {
+      message.innerHTML = html;
     }
 
     function renderAnswerChart() {
@@ -734,13 +833,250 @@
       `).join("");
     }
 
-    voteBtn.addEventListener("click", castVotes);
+    async function setupFirebase() {
+      let configModule = null;
+      try {
+        configModule = await import("./firebase-config.js");
+      } catch (error) {
+        firebaseStatus.className = "status warn";
+        firebaseStatus.textContent = "本地 file:// 打开时可能无法加载 Firebase 配置。单机模式可继续使用；上线到 GitHub Pages 后会正常读取配置。";
+        return;
+      }
+
+      if (!configModule.isFirebaseConfigured(configModule.firebaseConfig)) {
+        firebaseStatus.className = "status warn";
+        firebaseStatus.textContent = "Firebase 尚未配置。请编辑 firebase-config.js，开启匿名登录和 Firestore 后即可创建在线房间。";
+        return;
+      }
+
+      try {
+        const [appMod, authMod, firestoreMod] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js"),
+        ]);
+        const app = appMod.initializeApp(configModule.firebaseConfig);
+        auth = authMod.getAuth(app);
+        db = firestoreMod.getFirestore(app);
+        firebaseApi = { ...authMod, ...firestoreMod };
+        const credential = await authMod.signInAnonymously(auth);
+        uid = credential.user.uid;
+        firebaseReady = true;
+        firebaseStatus.className = "status";
+        firebaseStatus.textContent = "Firebase 已连接，可以创建或加入多人房间。";
+        createRoomBtn.disabled = false;
+        joinRoomBtn.disabled = false;
+        const urlRoom = new URLSearchParams(location.search).get("room");
+        if (urlRoom) {
+          roomInput.value = urlRoom.toUpperCase();
+          await joinRoom(urlRoom.toUpperCase(), false);
+        }
+      } catch (error) {
+        firebaseStatus.className = "status warn";
+        firebaseStatus.textContent = `Firebase 初始化失败：${error.message}`;
+      }
+    }
+
+    function currentHostUid() {
+      return window.currentRoomHostUid || "";
+    }
+
+    function roomRef(id = roomId) {
+      return firebaseApi.doc(db, "rooms", id);
+    }
+
+    function playerRef(id = roomId, playerId = uid) {
+      return firebaseApi.doc(db, "rooms", id, "players", playerId);
+    }
+
+    function roomPayload(extra = {}) {
+      return {
+        proposer,
+        allocations,
+        rationalVotes,
+        gameOver,
+        statusMessage: message.innerHTML,
+        updatedAt: firebaseApi.serverTimestamp(),
+        ...extra,
+      };
+    }
+
+    function generateRoomId() {
+      return Math.random().toString(36).slice(2, 8).toUpperCase();
+    }
+
+    async function createRoom() {
+      if (!firebaseReady) {
+        roomStatus.textContent = "Firebase 未连接，暂时不能创建在线房间。";
+        return;
+      }
+      leaveRoom();
+      roomId = generateRoomId();
+      isHost = true;
+      window.currentRoomHostUid = uid;
+      await firebaseApi.setDoc(roomRef(), {
+        ...roomPayload({ hostUid: uid, createdAt: firebaseApi.serverTimestamp() }),
+      });
+      await upsertMe(null);
+      subscribeRoom();
+      updateRoomUi();
+      history.replaceState(null, "", `?room=${roomId}`);
+    }
+
+    async function joinRoom(id = roomInput.value.trim().toUpperCase(), updateUrl = true) {
+      if (!firebaseReady || !id) {
+        roomStatus.textContent = firebaseReady ? "请输入房间号。" : "Firebase 未连接，暂时不能加入在线房间。";
+        return;
+      }
+      leaveRoom();
+      roomId = id;
+      isHost = false;
+      await upsertMe(null);
+      subscribeRoom();
+      updateRoomUi();
+      if (updateUrl) {
+        history.replaceState(null, "", `?room=${roomId}`);
+      }
+    }
+
+    async function upsertMe(vote) {
+      if (!roomId || !uid) {
+        return;
+      }
+      await firebaseApi.setDoc(playerRef(), {
+        uid,
+        name: myName(),
+        vote,
+        updatedAt: firebaseApi.serverTimestamp(),
+      }, { merge: true });
+    }
+
+    function subscribeRoom() {
+      roomUnsub?.();
+      playersUnsub?.();
+      roomUnsub = firebaseApi.onSnapshot(roomRef(), (snapshot) => {
+        if (!snapshot.exists()) {
+          roomStatus.textContent = "房间不存在或已被删除。";
+          return;
+        }
+        const data = snapshot.data();
+        syncingFromRemote = true;
+        proposer = Number(data.proposer || 1);
+        allocations = { ...defaultAllocations(proposer), ...(data.allocations || {}) };
+        rationalVotes = data.rationalVotes || {};
+        gameOver = Boolean(data.gameOver);
+        isHost = data.hostUid === uid;
+        window.currentRoomHostUid = data.hostUid;
+        if (data.statusMessage) {
+          message.innerHTML = data.statusMessage;
+        }
+        renderPirates();
+        updateRoomUi();
+        updateStats();
+        syncingFromRemote = false;
+      }, (error) => {
+        roomStatus.textContent = `房间同步失败：${error.message}`;
+      });
+
+      playersUnsub = firebaseApi.onSnapshot(firebaseApi.collection(db, "rooms", roomId, "players"), (snapshot) => {
+        players = snapshot.docs.map((docSnap) => docSnap.data()).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+        updateStats();
+      });
+    }
+
+    function leaveRoom() {
+      roomUnsub?.();
+      playersUnsub?.();
+      roomUnsub = null;
+      playersUnsub = null;
+      roomId = null;
+      isHost = false;
+      players = [];
+      window.currentRoomHostUid = "";
+      shareLink.value = "";
+      roomStatus.textContent = "当前是单机模式。配置 Firebase 后可创建在线房间。";
+      history.replaceState(null, "", location.pathname);
+      renderPirates();
+      updateStats();
+    }
+
+    function updateRoomUi() {
+      if (!roomId) {
+        roomStatus.textContent = "当前是单机模式。配置 Firebase 后可创建在线房间。";
+        shareLink.value = "";
+        return;
+      }
+      roomInput.value = roomId;
+      shareLink.value = `${location.origin}${location.pathname}?room=${roomId}`;
+      roomStatus.innerHTML = `房间 <strong>${roomId}</strong>，你的身份：<strong>${isHost ? "房主" : "玩家"}</strong>。${isHost ? "你可以编辑分配并推进系统判定。" : "你可以投票，等待房主推进判定。"}`;
+    }
+
+    function persistRoomDebounced() {
+      if (!roomId || !isHost || syncingFromRemote) {
+        return;
+      }
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(persistRoomNow, 350);
+    }
+
+    async function persistRoomNow() {
+      if (!roomId || !isHost || !firebaseReady || syncingFromRemote) {
+        return;
+      }
+      try {
+        await firebaseApi.updateDoc(roomRef(), roomPayload());
+      } catch (error) {
+        roomStatus.textContent = `保存房间失败：${error.message}`;
+      }
+    }
+
+    async function castPlayerVote(vote) {
+      if (!roomId || !uid) {
+        return;
+      }
+      try {
+        await upsertMe(vote);
+      } catch (error) {
+        roomStatus.textContent = `投票失败：${error.message}`;
+      }
+    }
+
+    async function copyShareLink() {
+      if (!shareLink.value) {
+        roomStatus.textContent = "先创建或加入一个房间。";
+        return;
+      }
+      await navigator.clipboard.writeText(shareLink.value);
+      roomStatus.textContent = `已复制房间链接：${shareLink.value}`;
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "\"": "&quot;",
+        "'": "&#39;",
+      }[char]));
+    }
+
+    voteBtn.addEventListener("click", castRationalVotes);
     hintBtn.addEventListener("click", showHint);
     optimalBtn.addEventListener("click", fillOptimal);
     resetBtn.addEventListener("click", resetGame);
+    createRoomBtn.addEventListener("click", createRoom);
+    joinRoomBtn.addEventListener("click", () => joinRoom());
+    leaveRoomBtn.addEventListener("click", leaveRoom);
+    copyLinkBtn.addEventListener("click", copyShareLink);
+    playerYesBtn.addEventListener("click", () => castPlayerVote("yes"));
+    playerNoBtn.addEventListener("click", () => castPlayerVote("no"));
+    nameInput.addEventListener("change", () => upsertMe(players.find((player) => player.uid === uid)?.vote ?? null));
 
+    createRoomBtn.disabled = true;
+    joinRoomBtn.disabled = true;
     renderAnswerChart();
     resetGame();
+    setupFirebase();
   </script>
 </body>
 </html>
